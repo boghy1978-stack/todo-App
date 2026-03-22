@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-Do List</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 24px;
+      color: #333;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .input-row select {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      background: white;
+      cursor: pointer;
+    }
+
+    .input-row select:focus {
+      border-color: #4a90e2;
+    }
+
+    .input-row button {
+      padding: 10px 18px;
+      background: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .input-row button:hover { background: #357abd; }
+
+    ul { list-style: none; }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    li:last-child { border-bottom: none; }
+
+    li input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    li span {
+      flex: 1;
+      font-size: 1rem;
+      color: #333;
+    }
+
+    li span.done {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+    li button {
+      background: none;
+      border: none;
+      color: #e05555;
+      font-size: 1.2rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    li button:hover { color: #b03030; }
+
+    .empty {
+      text-align: center;
+      color: #aaa;
+      padding: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>To-Do List</h1>
+    <div class="input-row">
+      <select id="todoInput">
+        <option value="">-- Select a task --</option>
+        <option value="Buy groceries">Buy groceries</option>
+        <option value="Go for a walk">Go for a walk</option>
+        <option value="Read a book">Read a book</option>
+        <option value="Clean the house">Clean the house</option>
+        <option value="Call a friend">Call a friend</option>
+      </select>
+      <button onclick="addTodo()">Add</button>
+    </div>
+    <ul id="todoList"></ul>
+    <p class="empty" id="emptyMsg">No todos yet. Add one above!</p>
+  </div>
+
+  <script>
+    const todos = [];
+    let nextId = 1;
+
+    function addTodo() {
+      const input = document.getElementById("todoInput");
+      const title = input.value;
+      if (!title) return;
+      todos.push({ id: nextId++, title, done: false });
+      input.value = "";
+      render();
+    }
+
+    function completeTodo(id) {
+      const todo = todos.find(t => t.id === id);
+      if (todo) todo.done = !todo.done;
+      render();
+    }
+
+    function removeTodo(id) {
+      const index = todos.findIndex(t => t.id === id);
+      if (index !== -1) todos.splice(index, 1);
+      render();
+    }
+
+    function render() {
+      const list = document.getElementById("todoList");
+      const emptyMsg = document.getElementById("emptyMsg");
+      list.innerHTML = "";
+      emptyMsg.style.display = todos.length === 0 ? "block" : "none";
+
+      todos.forEach(todo => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <input type="checkbox" ${todo.done ? "checked" : ""} onchange="completeTodo(${todo.id})" />
+          <span class="${todo.done ? 'done' : ''}">${todo.title}</span>
+          <button onclick="removeTodo(${todo.id})">&#x2715;</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+
+
+    render();
+  </script>
+</body>
+</html>
