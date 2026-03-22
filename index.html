@@ -103,6 +103,24 @@
 
     li button:hover { color: #b03030; }
 
+    .friend-row {
+      display: none;
+      margin-bottom: 16px;
+    }
+
+    .friend-row input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .friend-row input:focus {
+      border-color: #4a90e2;
+    }
+
     .empty {
       text-align: center;
       color: #aaa;
@@ -114,7 +132,7 @@
   <div class="container">
     <h1>To-Do List</h1>
     <div class="input-row">
-      <select id="todoInput">
+      <select id="todoInput" onchange="onSelectChange()">
         <option value="">-- Select a task --</option>
         <option value="Buy groceries">Buy groceries</option>
         <option value="Go for a walk">Go for a walk</option>
@@ -124,6 +142,9 @@
       </select>
       <button onclick="addTodo()">Add</button>
     </div>
+    <div class="friend-row" id="friendRow">
+      <input type="text" id="friendName" placeholder="Friend's name..." />
+    </div>
     <ul id="todoList"></ul>
     <p class="empty" id="emptyMsg">No todos yet. Add one above!</p>
   </div>
@@ -132,12 +153,24 @@
     const todos = [];
     let nextId = 1;
 
+    function onSelectChange() {
+      const val = document.getElementById("todoInput").value;
+      document.getElementById("friendRow").style.display = val === "Call a friend" ? "block" : "none";
+    }
+
     function addTodo() {
       const input = document.getElementById("todoInput");
       const title = input.value;
       if (!title) return;
-      todos.push({ id: nextId++, title, done: false });
+      let label = title;
+      if (title === "Call a friend") {
+        const friend = document.getElementById("friendName").value.trim();
+        if (friend) label = `Call a friend: ${friend}`;
+        document.getElementById("friendName").value = "";
+      }
+      todos.push({ id: nextId++, title: label, done: false });
       input.value = "";
+      document.getElementById("friendRow").style.display = "none";
       render();
     }
 
